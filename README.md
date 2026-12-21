@@ -5,10 +5,7 @@
 **In short.** Guardian and Kestrel are not two botnets. They are names compiled into different builds
 of one program, whose operator calls the code Milk. I assess with high confidence that one operator or group runs
 all of it from one control server. The server takes connections on two ports and sends the same attack
-orders to both, within a second of each other. Over about nine days in December 2026 it sent about
-9,400 attack orders against about 3,600 targets: mostly one-minute floods, in the pattern of a
-DDoS-for-hire service. It also sends every bot a list of about 780 addresses that it presents as members
-of the network. That list is the operator's roster, not a count of working bots. Of ten listed addresses I looked up, four are home devices
+orders to both, within a second of each other. Over about eleven days in December 2026 it sent about 14,400 attack orders against about 5,100 targets: mostly one-minute floods, in the pattern of a DDoS-for-hire service. It also sent every bot a list of about 940 addresses that it presents as members of the network. That list is the operator's roster, not a count of working bots. Of ten listed addresses I looked up, four are home devices
 that look like victims; the status of the other six is not established. The listed machines do not go
 looking for new ones.
 
@@ -17,7 +14,7 @@ the day it appeared: "Reverse Engineering Kestrel: A Linux Proxy and DDoS Bot Th
 ChaCha20 and STUN", by the GitHub user debugactiveprocess, published 3 December 2026
 (https://github.com/debugactiveprocess/notes). That note covers the one build in more detail than this
 report does, and its indicators are there. This report adds the other three builds, the evidence that
-one operator is behind all four, and a view of the operation while it runs.
+one operator is behind all four, and a view of the operation at work over eleven days.
 
 **Where the figures come from.** The builds were captured by my honeypots. The figures on orders, the
 address list and proxy sessions come from watching what the control server sends to its bots. I took
@@ -75,8 +72,7 @@ The order above is the order of capture, not proof of the order of writing.
 **Nothing newer has been found.** As of 16 December, the newest capture that belongs to the family is
 the 6 December build. Of the 39 files captured after it, 37 were examined and do not match. The other
 two could not be unpacked; how they arrived and what they were built for mark them as a different
-family, Mozi. The network was still handing out attack orders ten days after the newest build was
-captured.
+family, Mozi. Of 27 further files captured up to 21 December, none matches: 20 were examined in full, and 7 larger ones were checked for the login key every build of this family plants. The network was still handing out attack orders two weeks after the newest build was captured.
 
 **Detection.** A YARA rule anchored on the shared secrets and on text from the proxy control page
 matches all four builds and nothing else among the 144 different files my honeypots had captured. The
@@ -109,80 +105,63 @@ The targets agree as well: 1,746 different targets on the second port and 1,733 
 (2.2%) seen only on the second and 26 (1.5%) only on the first. Two recordings of the same port differ
 from each other by 3 to 5%, so the one-port-only orders are gaps in the recording, not separate tasking.
 
-This is one operator sending one stream of orders through two doors. It is the same conclusion the
-builds give, reached from the live server.
+Over the whole recording the picture is the same: of about 14,400 orders, 90.8% were seen on both ports, and the two copies arrived within one second of each other in 99.8% of cases. More orders were seen on the second port only in the later days (7.1% over the whole span). I read that as thinner recording of the first port, not separate tasking, but I have not established it.
 
-Most of what the server sends is not attack orders. In a random sample of 1,169 readable messages from
-the second port, 72% were housekeeping (address lists, relayed notices, server lists), 19% were proxy
-sessions and proxy account settings, and 8.5% were attack orders.
+This is one operator sending one stream of orders through two doors. It is the same conclusion the builds give, reached from the server's own traffic.
+
+Most of what the server sends is not attack orders. In a random sample of 1,200 messages from the second port, taken over the whole recording, 78% were housekeeping (address lists, relayed notices, server lists), 10.5% were proxy sessions and proxy account settings, and 11% were attack orders.
 
 ## What the bots are told to do
 
-These figures cover about nine days in December and both ports. They count orders, not attacks carried
+These figures cover about eleven days in December and both ports. They count orders, not attacks carried
 out.
 
-**About 9,400 attack orders against about 3,600 targets.** The order count uses the ten-second rule
-given above. The server often repeats an identical order a minute or a few minutes later; counting
-everything within five minutes as one order gives about 6,900.
+**About 14,400 attack orders against about 5,100 targets.** The order count uses the ten-second rule
+given above. The server often repeats an identical order a minute or a few minutes later; counting everything within five minutes as one order gives about 10,000.
 
-Of the roughly 9,400 orders, 8,476 named an IP address, 885 a hostname or web address, and 46 a block
-of addresses. Between them they named 3,615 different targets: 3,199 addresses, 384 hostnames and 32
-blocks.
+Of the 14,446 orders, 13,124 named an IP address, 1,253 a hostname or web address, and 69 a block of addresses. Between them they named 5,076 different targets: 4,494 addresses, 531 hostnames and 51 blocks.
 
-**About 1,200 orders on a typical day.** On the eight full days the count ran from about 600 to about
-1,570, with a median of 1,207. The busiest day was 15 December. Partway through, the operator doubled
-the volume, from about 600 a day to about 1,200, and it stayed there. The doubling shows on one port
-recorded the same way throughout, so it is the operator's doing.
+**About 1,300 orders on a typical day, after two rises.** On the ten full days the count ran from about 600 to about 2,580, with a median of 1,276. The operator raised the volume twice. Partway through it doubled, from about 600 a day to about 1,200. Then it rose again, to about 2,000 on 18 December and about 2,600 on 19 December, the busiest day recorded. Both steps show on one port recorded the same way throughout, so they are the operator's doing. Two days are too few to say the second step is a new level.
 
 **Around the clock.** Orders are most frequent from 12:00 to 21:00 UTC and least frequent around 08:00
 UTC. The longest pause was 2.6 hours, during which the server kept sending other messages. The hourly
 shape does not locate the operator or the customers.
 
-**Short attacks.** 58% of orders ask for 60 seconds, 19% for 120 seconds, 13% for 100 seconds and 5%
-for 30 seconds. Almost nothing runs longer than a few minutes.
+**Short attacks.** 56.5% of orders ask for 60 seconds, 17.6% for 120 seconds, 17.3% for 100 seconds and 3.9% for 30 seconds. Almost nothing runs longer than a few minutes.
 
 **Mostly plain floods.** The orders used 35 method names.
 
 | Method | Orders | Share |
 |---|---|---|
-| udp | 4,485 | 47.7% |
-| pps | 2,084 | 22.2% |
-| udmux | 836 | 8.9% |
-| tls | 646 | 6.9% |
-| discord | 422 | 4.5% |
-| https | 191 | 2.0% |
-| tcpbypass | 160 | 1.7% |
-| 28 other names | 583 | 6.2% |
+| udp | 6,956 | 48.2% |
+| pps | 3,381 | 23.4% |
+| udmux | 1,064 | 7.4% |
+| tls | 737 | 5.1% |
+| discord | 609 | 4.2% |
+| ack | 346 | 2.4% |
+| https | 326 | 2.3% |
+| 28 other names | 1,027 | 7.1% |
 
-Going by the method names, network floods are 83% of orders, website attacks 11%, methods named for a
-game or chat service 6%, and amplification under 1%. These are counts of orders the server issued,
+Going by the method names, network floods are 84% of orders, website attacks 9.5%, methods named for a game or chat service 6%, and amplification under 1%. These are counts of orders the server issued,
 not of attacks carried out.
 
 The 3 December build's command handler recognises 38 method names, read from its code one comparison at
 a time, and the other three builds contain the same names. Thirty-four of the 35 names the server
-ordered are among them; the one that is not was ordered twice.
+ordered are among them; the one that is not was ordered twice, and never again. No method name first appeared after 16 December.
 
-**What is aimed at.** 22% of orders go to port 80, 21% to port 53 and 10% to port 443. The orders to
-port 53 are mostly plain floods of DNS servers, not amplification. About 15% go to the default ports of game
-services: Xbox Live and Call of Duty (6.1%), GTA Online (3.3%), FiveM (1.3%), Minecraft (1.3%) and
-others. About 1.5% go to the default port of IPsec VPN gateways. These labels come from default port
+**What is aimed at.** 23% of orders go to port 80, 18% to port 53 and 9.5% to port 443. The orders to port 53 are mostly plain floods of DNS servers, not amplification. About 13.5% go to the default ports of game services: Xbox Live and Call of Duty (6.1%), GTA Online (2.8%), Minecraft (1.5%), FiveM (1.2%) and others. The mix shifted from 18 December. Port 2000, almost unused before, took 12% of orders from then on, and port 161, the default of SNMP, took 4%; I have not identified the service aimed at on port 2000. Orders to the default port of IPsec VPN gateways, 1.5% until then, stopped. These labels come from default port
 numbers; I probed no target.
 
 **Who is aimed at, by network.** I looked up the network of each target address in a public routing
 table held on my own machine, so that no target address was disclosed to anyone. Going by network names,
 about 40% of the address targets sit in hosting, cloud and content-delivery networks and about 60% in
-consumer and business internet providers. The largest single networks are Cloudflare (13%, which means
-websites behind it) and Amazon (10.5%), followed by Google Cloud, Comcast, Orange Polska and OVH. By the
-country where the network is registered, which is not always where the machine is, 52% are in the United
-States, 12% in Poland, and France, the United Kingdom and Germany have 3 to 4% each. The Polish share is
+consumer and business internet providers. The largest single networks are Cloudflare (13%, which means websites behind it) and Amazon (11%), followed by Google Cloud, Orange Polska, OVH and Comcast. By the country where the network is registered, which is not always where the machine is, 51% are in the United States, 14% in Poland, about 4% each in France and the United Kingdom, and under 3% in Germany. The Polish share is
 mostly home internet providers.
 
 This is the order book of a booter service: many short attacks on game servers, websites and home
 connections, chosen by customers.
 
-**Most targets are hit once.** 67% of targets appear in one order, 26% in two to five, 5.5% in six to
-twenty, and 1.5% in more than twenty. The longest-running case spans 8.8 days from first order to
-last.
+**Most targets are hit once.** 66% of targets appear in one order, 26.5% in two to five, 6% in six to twenty, and 1.4% in more than twenty. The longest-running case spans the whole recording, eleven days from first order to last.
 
 No new capability arrived during the period.
 
@@ -194,7 +173,7 @@ Every build runs a SOCKS5 proxy with user accounts and a web control page, and t
 lists and proxy sessions to individual bots. The program is built to offer proxy access through
 infected machines. Who uses it is not established.
 
-From the share of session numbers observed, roughly 46 to 87 machines were taking proxy sessions. This is the
+From the share of session numbers observed, roughly 46 to 87 machines were taking proxy sessions up to 16 December. The same calculation for the last four days recorded gives about 27. Whether fewer machines were taking sessions by then, I have not established. This is the
 only count of machines, as opposed to addresses, that the data gives, and these machines were connected
 to the server at the time.
 
@@ -207,30 +186,22 @@ publish them.
 
 ## The address list
 
-**About 780 advertised addresses.** The control server regularly sends each bot a list of addresses
-that it presents as other members of the network. Across about a week those lists named 780 different
-IP addresses. The end of each list was not always readable, so the full advertised set is larger,
-probably between 800 and 1,000.
+**About 940 advertised addresses.** The control server regularly sends each bot a list of addresses
+that it presents as other members of the network. Across the recording those lists named 936 different IP addresses. The end of each list was not always readable, so the full advertised set is larger.
 
 This is a roster the operator keeps, not a count of bots, and not a working peer-to-peer network.
 
-- The server sends the same list on both ports. Of 96 addresses sampled on the second port, 85 are among
-  the 780.
+- The server sends the same list on both ports. Of the 700 addresses advertised on the second port, 682 (97%) are among the 936.
 - The bots do nothing with it. The 3 December build has no code to read it. The 6 December build reads
   it into a table and never uses the table. No build listens on the port the list gives, and no bot
   connects to another bot.
 - Whether a listed machine is infected and running is not confirmed. Nothing listens on the listed
   port by design, so there is no outside test.
-- These are addresses, not machines. Many are home connections whose addresses change; about 11% of
-  new arrivals looked like such a change.
-- No advertised address was an attack target. None is among the 3,199 target addresses, and none falls
-  inside the 32 targeted blocks.
-- None of the 780 is among the 987 different IP addresses in the built-in proxy list.
+- These are addresses, not machines. Many are home connections whose addresses change; about 12% of new arrivals looked like such a change.
+- No advertised address was an attack target. None is among the 4,494 target addresses, and none falls inside the targeted blocks that could be read (49 of 51).
+- None of the 936 is among the 987 different IP addresses in the built-in proxy list.
 
-**About 43 addresses first seen per day.** Counting first appearances gives 42 a day at the end of the
-week; counting addresses that first show up at the end of a list, where the server puts recent joiners,
-gives 45. About four in five look like new devices. This is a rate of first sightings, not a measured
-recruitment rate.
+**About 40 to 45 addresses first seen per day.** Over the last eight full days the median was 44. This is a rate of first sightings, not a measured recruitment rate.
 
 ## Who is in the list
 
@@ -246,36 +217,32 @@ debug port is a common weak point on such devices, but none of the four builds h
 how this program reached them is not known. Whether the carrier server and the five hosting servers
 are infected I cannot establish from the public index.
 
-By country, the addresses are led by Germany (about 198), the United States (88), Canada (74), the
-United Arab Emirates (68) and China (48).
+By the country where each address's network is registered, the addresses are led by Germany (244), the United States (96) and China (86). Two more countries would rank beside these only because of the two hosting groups described next; I count those groups on their own.
 
 Two concentrations of hosting servers stand out.
 
-- 59 addresses at one hosting company in South America. The public index shows only SSH on the ones
+- 80 addresses at one hosting company in South America. The public index shows only SSH on the ones
   sampled.
-- 43 addresses at one large hosting network in the Middle East, whose machines commonly run proxy
+- 68 addresses at one large hosting network in the Middle East, whose machines commonly run proxy
   services. Whether those machines are infected, or are proxies the bots connect through, I cannot
   tell from the public index.
 
-How either group came to be in the list is not known. Most of both groups were already in the list on
-the first day.
+How either group came to be in the list is not known. About half of each group was already in the list on the first day.
 
 ## The listed machines do not recruit
 
 If the machines in the list were looking for new victims, they would show up attacking my honeypot
 sensors. They do not.
 
-- Of the 780 addresses, 8 have ever appeared at my sensors. One of those did so during the week the
-  list was being recorded.
-- Of the 102 addresses in the two hosting groups, none has appeared.
+- Of the 936 addresses, 8 have ever appeared at my sensors. Three of those did so while the list was being recorded.
+- Of the 148 addresses in the two hosting groups, none has appeared.
 
 This holds for SSH and web attacks.
 
 The program can spread. The 3 December build can scan random addresses for SSH and telnet logins, and
 the 6 December build adds exploits for home routers and similar devices. Neither starts on its own:
 scanning begins only when the server orders it and names the range. In a lab run with no server to talk
-to, the 3 December build did not scan. In the period recorded the server ordered scanning once, a burst
-of eight orders within about a minute on 16 December, on both ports.
+to, the 3 December build did not scan. In the period recorded the server ordered scanning once, a burst of nine orders within about a minute on 16 December, on both ports.
 
 So new machines come mostly from somewhere other than the listed bots: scans the operator orders now
 and then, separate scanning machines, bought access, or installation on machines another operation
@@ -289,6 +256,23 @@ already controls. Which of these feeds most of the network is not established.
 
 ## Open questions
 
-- How many working machines stand behind 780 addresses?
+- How many working machines stand behind 936 addresses?
 - How do the hosting servers get compromised?
 - Who uses the proxy service?
+
+## Changes since first publication
+
+- The first version, published 21 December 2026, gave figures as of 16 December. This version extends
+  them: about eleven days in place of nine, about 14,400 orders in place
+  of 9,400, about 5,100 targets in place of 3,600, 936 listed addresses in place of 780.
+- New in this version: the second rise in daily volume on 18 and 19 December; the shift in targeted
+  ports from 18 December; the two-port agreement over the whole recording; a fresh message sample; and a
+  check of 27 newer captures, none of which belongs to the family.
+- Corrected: the scanning burst on 16 December was nine orders, not eight. "Most of both groups were
+  already in the list on the first day" is now "about half". The two hosting groups are larger than
+  first reported (80 and 68, not 59 and 43): the first counts were taken more narrowly, and one group
+  has also grown.
+- The first version's country list included two countries that ranked high only because of the two
+  hosting groups. Those addresses are now counted with the groups, and the list is brought up to date.
+- Left as of 16 December, because it cannot be recomputed the same way: the estimate of machines taking
+  proxy sessions.
