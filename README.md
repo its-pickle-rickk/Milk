@@ -3,9 +3,14 @@
 *Phoenix A honeypot project · all dates UTC*
 
 **In short.** Guardian and Kestrel are not two botnets. They are names compiled into different builds
-of one program, whose operator calls the code Milk. I assess with high confidence that one operator or group runs
-all of it from one control server. I watched two ports on that server; it sends the same attack orders to both, within a second of each other. Over about eleven days in December 2026 it sent about 14,400 attack orders against about 5,100 targets: mostly one-minute floods, in the pattern of a DDoS-for-hire service. It also sent every bot a list of about 950 addresses in a message the protocol labels as a list of peers. What that list means is not established: it is not a count of working bots. Of ten listed addresses I looked up, four are home devices
-that look like victims; the status of the other six is not established. The 3 December build spreads by itself over SSH, using a victim's own keys, and the other three carry the same routine; neither my sensors nor the server's orders would show that.
+of one program, whose operator calls the code Milk.
+
+- **One operator.** I assess with high confidence that one operator or group runs all of it from one control server.
+- **One stream of orders.** I watched two ports on that server; it sends the same attack orders to both, within a second of each other.
+- **What it orders.** Over about eleven days in December 2026 it sent about 14,400 attack orders against about 5,100 targets: mostly one-minute floods, in the pattern of a DDoS-for-hire service.
+- **The address list.** It also sent every bot a list of about 950 addresses in a message the protocol labels as a list of peers. What that list means is not established: it is not a count of working bots. Of ten listed addresses I looked up, four are home devices
+that look like victims; the status of the other six is not established.
+- **Spreading.** The 3 December build spreads by itself over SSH, using a victim's own keys, and the other three carry the same routine; neither my sensors nor the server's orders would show that.
 
 **Earlier work.** One of the four builds, the Kestrel build of 3 December, was taken apart in public on
 the day it appeared: "Reverse Engineering Kestrel: A Linux Proxy and DDoS Bot That Hides Its C2 Behind
@@ -114,7 +119,15 @@ given above. The server often repeats an identical order a minute or a few minut
 
 Of the 14,446 orders, 13,124 named an IP address, 1,253 a hostname or web address, and 69 a block of addresses. Between them they named 5,076 different targets: 4,494 addresses, 531 hostnames and 51 blocks.
 
-**From about 600 orders a day to about 2,600.** On the ten full days recorded, 10 to 19 December, the daily counts were 601, 1,157, 1,302, 633, 868, 1,574, 1,257, 1,295, 1,971 and 2,580. Daily volume moved between about 600 and about 1,570 through 17 December, with no steady trend: it about doubled from 10 to 11 December and fell back on 13 and 14 December. Then it rose to about 2,000 on 18 December and about 2,600 on 19 December, the busiest day recorded. That rise shows on the second port, which one client recorded for the whole period, so it is a change in what the server sent and not an effect of how I recorded. Whether the operator or customer demand drove it, I cannot tell, and two days are too few to call it a new level.
+**From about 600 orders a day to about 2,600.** Orders on each of the ten full days recorded:
+
+| 10 Dec | 11 Dec | 12 Dec | 13 Dec | 14 Dec | 15 Dec | 16 Dec | 17 Dec | 18 Dec | 19 Dec |
+|---|---|---|---|---|---|---|---|---|---|
+| 601 | 1,157 | 1,302 | 633 | 868 | 1,574 | 1,257 | 1,295 | 1,971 | 2,580 |
+
+Daily volume moved between about 600 and about 1,570 through 17 December, with no steady trend: it about doubled from 10 to 11 December and fell back on 13 and 14 December. Then it rose to about 2,000 on 18 December and about 2,600 on 19 December, the busiest day recorded.
+
+That rise shows on the second port, which one client recorded for the whole period, so it is a change in what the server sent and not an effect of how I recorded. Whether the operator or customer demand drove it, I cannot tell, and two days are too few to call it a new level.
 
 **Around the clock.** Orders are most frequent from 12:00 to 21:00 UTC and least frequent around 08:00
 UTC. The longest pause was 2.6 hours, during which the server kept sending other messages. The hourly
@@ -142,13 +155,18 @@ The 3 December build's command handler recognises 38 method names, read from its
 a time, and the other three builds contain the same names. Thirty-four of the 35 names the server
 ordered are among them. The one that is not, `conn`, was ordered twice and never again. It may be a slip by whoever typed the order, or a method in a build I do not hold; I cannot tell. No method name first appeared after 16 December.
 
-**What is aimed at.** 23% of orders go to port 80, 18% to port 53 and 9.5% to port 443. The port number does not show what the target runs: port 53 is a common choice for flooding any machine, and almost none of the orders to it are amplification. Of the 2,630 orders to port 53, 97% used three flood methods (udp, udmux, pps), and the methods named for DNS, amplification included, made up about 1%. About 13.5% go to the default ports of game services: Xbox Live and Call of Duty (6.1%), GTA Online (2.8%), Minecraft (1.5%), FiveM (1.2%) and others. The mix shifted from 18 December. Port 2000, almost unused before, took 12% of orders from then on, and port 161, the default of SNMP, took 4%; I have not identified the service aimed at on port 2000. It is a common default on network equipment (MikroTik's bandwidth test, Cisco's phone signalling), and its rise beside SNMP may mean network gear is being aimed at; that reading rests on the port number alone and is a lead, not a finding. The rise is also narrow: 632 orders against 12 targets, all plain floods, which a few customers returning to a handful of hosts would produce. Orders to the default port of IPsec VPN gateways, 1.5% until then, stopped. These labels come from default port
-numbers; I probed no target.
+**What is aimed at.** 23% of orders go to port 80, 18% to port 53 and 9.5% to port 443. These labels come from default port numbers; I probed no target.
+
+- **Port 53.** The port number does not show what the target runs: port 53 is a common choice for flooding any machine, and almost none of the orders to it are amplification. Of the 2,630 orders to port 53, 97% used three flood methods (udp, udmux, pps), and the methods named for DNS, amplification included, made up about 1%.
+- **Games.** About 13.5% go to the default ports of game services: Xbox Live and Call of Duty (6.1%), GTA Online (2.8%), Minecraft (1.5%), FiveM (1.2%) and others.
+- **A shift from 18 December.** The mix shifted from 18 December. Port 2000, almost unused before, took 12% of orders from then on, and port 161, the default of SNMP, took 4%; I have not identified the service aimed at on port 2000. It is a common default on network equipment (MikroTik's bandwidth test, Cisco's phone signalling), and its rise beside SNMP may mean network gear is being aimed at; that reading rests on the port number alone and is a lead, not a finding. The rise is also narrow: 632 orders against 12 targets, all plain floods, which a few customers returning to a handful of hosts would produce. Orders to the default port of IPsec VPN gateways, 1.5% until then, stopped.
 
 **Who is aimed at, by network.** I looked up the network of each target address in a public routing
 table held on my own machine, so that no target address was disclosed to anyone. Going by network names,
 about 40% of the address targets sit in hosting, cloud and content-delivery networks and about 60% in
-consumer and business internet providers. The largest single networks are Cloudflare (13%, which means websites behind it) and Amazon (11%), followed by Google Cloud, Orange Polska, OVH and Comcast. By the country where the network is registered, which is not always where the machine is, 51% are in the United States, 14% in Poland, about 4% each in France and the United Kingdom, and under 3% in Germany. The Polish share is
+consumer and business internet providers. The largest single networks are Cloudflare (13%, which means websites behind it) and Amazon (11%), followed by Google Cloud, Orange Polska, OVH and Comcast.
+
+By the country where the network is registered, which is not always where the machine is, 51% are in the United States, 14% in Poland, about 4% each in France and the United Kingdom, and under 3% in Germany. The Polish share is
 mostly home internet providers.
 
 This looks like the order book of a booter service: many short attacks on what look like game servers, websites and home connections. I have no direct evidence of customers; the pattern is what suggests them.
@@ -167,7 +185,9 @@ Every build runs a SOCKS5 proxy with user accounts and a web control page, and t
 lists and proxy sessions to individual bots. The program is built to offer proxy access through
 infected machines. Who uses it is not established.
 
-The server numbers its proxy sessions and hands each connected machine a share of them. Dividing the full range of numbers issued by the share my own connections were handed, and leaving my own connections out, estimates how many machines were taking proxy sessions: about 46 up to 16 December, and about 27 over the last four days recorded. It is a rough figure. Taken from one of my connections at a time it ranges from about 28 to about 105 for the first period, which is why the first version of this report gave a range of 46 to 87. The fall to 27 may mean fewer machines, or only that sessions were shared out unevenly. This is the
+The server numbers its proxy sessions and hands each connected machine a share of them. Dividing the full range of numbers issued by the share my own connections were handed, and leaving my own connections out, estimates how many machines were taking proxy sessions: about 46 up to 16 December, and about 27 over the last four days recorded.
+
+It is a rough figure. Taken from one of my connections at a time it ranges from about 28 to about 105 for the first period, which is why the first version of this report gave a range of 46 to 87. The fall to 27 may mean fewer machines, or only that sessions were shared out unevenly. This is the
 only count of machines, as opposed to addresses, that the data gives, and these machines were connected
 to the server at the time.
 
@@ -324,19 +344,27 @@ are people being attacked.
 
 ## Changes since first publication
 
+**Second version, 21 December**
+
 - The first version, published 21 December 2026, used the recording up to the early hours of 18 December, except for the builds and the address list, which it gave as of 16 December. The second version, the same day, extended it: about eleven days in place of nine, about 14,400 orders in place of 9,400, about 5,100 targets in place of 3,600, and 936 listed addresses in place of 780. The third version corrected the last figure to 951, as explained below.
 - New in the second version: the rise in daily volume on 18 and 19 December; the shift in targeted
   ports from 18 December; the two-port agreement over the whole recording; a fresh message sample; and a
   check of 27 newer captures, none of which belongs to the family.
 - Corrected: the scanning burst on 16 December was nine orders, not eight. "Most of both groups were
   already in the list on the first day" is now "about half". The two hosting groups are larger than first reported: 59 and 43 in the first version, 80 and 68 in the second, 80 and 70 from the third on, which counts the lists on both ports. The first counts were taken more narrowly, and one group has also grown.
+- The first version's country list included two countries that ranked high only because of the two
+  hosting groups. Those addresses are now counted with the groups, and the list is brought up to date.
+
+**Third version, 22 December**
+
 - New in the third version, of 22 December: the account of how I observed the server, the hashes of the four builds, and the corrections below.
 - Corrected: the first two versions said that no build spreads until the server orders it, and cited a lab run. That was wrong. Every build has an SSH spreading routine, and in the 3 December build it runs at start-up with no order unless the build detects a virtual machine, as the earlier work cited at the top had already reported. The lab run was in a virtual machine, so it could not have shown spreading. The earlier versions also said the server "ordered scanning" on 16 December without saying that none of the four builds has the command used. The section *How the network gets new machines* is rewritten, and its old heading, "The listed machines do not recruit", is withdrawn.
 - Dates: the first version's daily figures used eight full days, 10 to 17 December; its "as of 16 December" applied to the builds and the address list. This version's ten full days are 10 to 19 December.
 - New: three orders on 13 December that point bots at a shell script, which the earlier versions did not report.
 - Statements about what the server ordered are now limited to the two ports I watched. Builds are named by capture date where the 6 December build is not meant. The rise in volume on 18 and 19 December is no longer put down to the operator. The port 53 orders are described by method, not by what the targets run.
-- The first version's country list included two countries that ranked high only because of the two
-  hosting groups. Those addresses are now counted with the groups, and the list is brought up to date.
 - The estimate of machines taking proxy sessions is now explained and given under one rule for both periods (about 46, then about 27). The second version quoted the first version's range beside a figure worked out differently.
 - The second version's total of 936 listed addresses was the first port's list only, and it included three addresses of my own clients: two confirmed, and a third that very probably is. Across both ports, with those removed, the total is 951, and the overlap checks have been re-run on all of them. The first version's 780 also included the three.
+
+**Fourth version, 22 December**
+
 - Fourth version, 22 December: the earlier versions said the volume rose twice. The first "rise", from 10 to 11 December, was followed by a fall on 13 and 14 December and is day-to-day variation; only the rise on 18 and 19 December stands. The note on indicators now says that the cited note's file and service names carry the Kestrel build name and do not fit the Guardian builds, and reports what that note's detection rule matches among the four builds.
