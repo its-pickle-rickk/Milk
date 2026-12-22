@@ -1,0 +1,18 @@
+# GitHub Pages metadata for jekyll-seo-tag.
+# This only supplies share-preview metadata (description + image / large card).
+# It does NOT set a theme or layout, so the default GitHub Pages rendering of README.md is unchanged.
+
+description: >-
+  Honeypot analysis of Milk, a Linux DDoS and proxy botnet whose builds carry the names Guardian
+  and Kestrel: the evidence that one operator runs all four builds from one control server, and
+  eleven days of its attack orders in December 2026.
+
+twitter:
+  card: summary_large_image
+
+# Default social-preview image for every page (the generated card at the repo root).
+defaults:
+  - scope:
+      path: ""
+    values:
+      image: https://its-pickle-rickk.github.io/Milk/card.png
