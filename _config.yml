@@ -7,9 +7,6 @@ description: >-
   and Kestrel: the evidence that one operator runs all four builds from one control server, and
   eleven days of its attack orders in December 2026.
 
-twitter:
-  card: summary_large_image
-
 # Default social-preview image for every page (the generated card at the repo root).
 defaults:
   - scope:
